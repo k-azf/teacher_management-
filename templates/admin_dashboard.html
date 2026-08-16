@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100">
+
+    <!-- Header / Navbar -->
+    <nav class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center shadow-lg">
+        <h1 class="text-xl font-bold flex items-center gap-2">
+            👨‍🏫 Teacher Management System <span class="bg-blue-600 text-xs px-2 py-1 rounded">Admin</span>
+        </h1>
+        <a href="/logout" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
+            Logout 🚪
+        </a>
+    </nav>
+
+    <div class="container mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Form Add Teacher -->
+        <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Add New Teacher</h2>
+            <form action="/api/add_teacher" method="POST" class="space-y-3">
+                <input type="text" name="name" placeholder="Full Name" required class="w-full border p-2 rounded">
+                <select name="gender" class="w-full border p-2 rounded">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+                <input type="text" name="phone" placeholder="Phone Number" class="w-full border p-2 rounded">
+                <input type="email" name="email" placeholder="Email Address" class="w-full border p-2 rounded">
+                <input type="text" name="qualification" placeholder="Qualification" class="w-full border p-2 rounded">
+                <input type="text" name="address" placeholder="Address" class="w-full border p-2 rounded">
+                <input type="number" step="0.01" name="salary_rate" placeholder="Salary Rate (ETB)" class="w-full border p-2 rounded">
+                
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded font-semibold hover:bg-emerald-700">
+                    + Add Teacher
+                </button>
+            </form>
+        </div>
+
+        <!-- Teacher List Table -->
+        <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Teacher Records</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b text-xs text-slate-600 uppercase">
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Name</th>
+                            <th class="p-2">Phone</th>
+                            <th class="p-2">Email</th>
+                            <th class="p-2">Salary Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y text-sm">
+                        {% for t in teachers %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 font-bold">{{ t.TeacherID }}</td>
+                            <td class="p-2">{{ t.Name }}</td>
+                            <td class="p-2">{{ t.Phone }}</td>
+                            <td class="p-2">{{ t.Email }}</td>
+                            <td class="p-2">{{ t.SalaryRate }} Birr</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Leave Requests Table -->
+        <div class="md:col-span-3 bg-white p-6 rounded-xl shadow-md border border-slate-200 mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Pending Leave Requests</h2>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-100 border-b text-xs text-slate-600 uppercase">
+                        <th class="p-2">Teacher</th>
+                        <th class="p-2">Start Date</th>
+                        <th class="p-2">End Date</th>
+                        <th class="p-2">Reason</th>
+                        <th class="p-2">Status</th>
+                        <th class="p-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y text-sm">
+                    {% for l in leaves %}
+                    <tr>
+                        <td class="p-2 font-semibold">{{ l.Name }}</td>
+                        <td class="p-2">{{ l.StartDate }}</td>
+                        <td class="p-2">{{ l.EndDate }}</td>
+                        <td class="p-2">{{ l.Reason }}</td>
+                        <td class="p-2">
+                            <span class="px-2 py-1 text-xs font-bold rounded 
+                                {% if l.Status == 'Approved' %} bg-green-100 text-green-700
+                                {% elif l.Status == 'Rejected' %} bg-red-100 text-red-700
+                                {% else %} bg-yellow-100 text-yellow-700 {% endif %}">
+                                {{ l.Status }}
+                            </span>
+                        </td>
+                        <td class="p-2 space-x-2">
+                            <a href="/api/leave_status/{{ l.LeaveID }}/Approved" class="bg-green-600 text-white px-2 py-1 rounded text-xs">Approve</a>
+                            <a href="/api/leave_status/{{ l.LeaveID }}/Rejected" class="bg-red-600 text-white px-2 py-1 rounded text-xs">Reject</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>
